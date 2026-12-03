@@ -1,0 +1,58 @@
+#pragma once
+
+class Singleton {
+  protected:
+    Singleton()  = default;
+
+  public:
+    Singleton(const Singleton&) = delete;
+    Singleton& operator=(const Singleton&) = delete;
+};
+
+namespace Config {
+  constexpr auto width       = 16;
+  constexpr auto height      = 16;
+  constexpr auto pinOutput   = 4;
+
+  constexpr auto numLeds     = 256;  
+  constexpr auto bytesPerLed = 3; // GRB
+  constexpr auto bitsPerLed  = bytesPerLed * 8;
+
+  constexpr auto numBits  = numLeds * bitsPerLed;
+  constexpr auto numBytes = numLeds * bytesPerLed;
+
+  constexpr auto frequency  = 2'500'000;
+
+}
+
+// Matrix
+class Matrix : private Singleton {
+  Matrix();
+
+  //Matrix() = default;
+
+  public:
+    union Color {
+      struct {
+        uint8_t r, g, b;
+      };
+
+      uint8_t bytes[3];
+    };
+
+    static auto& instance() {
+      static auto matrix = Matrix{};
+      return matrix;
+    }
+
+    void setPixel(size_t i, Color c); // Raw mode
+    void setPixel(int x, int y, Color c);
+    void clearCanvas(Color = {0, 0, 0});
+    void update();
+
+};
+
+// Helper
+inline auto& getMatrix() {
+  return Matrix::instance();
+}
