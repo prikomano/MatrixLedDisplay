@@ -1,24 +1,39 @@
 #include <Arduino.h>
 #include <matrix/core.hh>
+#include <matrix/text.hh>
+
+auto& matrix = Matrix::instance(); 
 
 void setup() {
-  getMatrix().clearCanvas();
+  matrix.begin();
+  matrix.clearCanvas();
 
-}
-
-void pintarDeUnColor(Matrix::Color c) {
-  for(auto i = 0; i < 16*16; i++) {
-    getMatrix().setPixel(i, c);
-    getMatrix().update();
-    delayMicroseconds(55);
-  }
+  Serial.begin(115200);
+  TextManager::setText("Holaaa");
 }
 
 void loop() {
+  
+  TextManager::update();
+  delay(100);
 
-  pintarDeUnColor({.r = 255});
-  pintarDeUnColor({.g = 255});
-  pintarDeUnColor({.b = 255});
+  //for(int i = 0; i < 20; i++) {
+  //  matrix.clearCanvas();
+  //  TextManager::renderChar(i, 'A');
+  //  matrix.update(); 
+  //  delay(100);
+  //}
 
-  getMatrix().clearCanvas();
+  //for(int i = 20; i >= -10; i--) {
+  //  matrix.clearCanvas();
+  //  TextManager::renderChar(i, 'a');
+  //  matrix.update(); 
+  //  delay(100);
+
+  //}
+
+
+  // matrix.update(); 
+
+  // matrix.clearCanvas();
 }

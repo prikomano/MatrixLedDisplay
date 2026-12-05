@@ -27,9 +27,7 @@ namespace Config {
 
 // Matrix
 class Matrix : private Singleton {
-  Matrix();
-
-  //Matrix() = default;
+  Matrix() = default;
 
   public:
     union Color {
@@ -45,6 +43,7 @@ class Matrix : private Singleton {
       return matrix;
     }
 
+    void begin();
     void setPixel(size_t i, Color c); // Raw mode
     void setPixel(int x, int y, Color c);
     void clearCanvas(Color = {0, 0, 0});
@@ -53,6 +52,6 @@ class Matrix : private Singleton {
 };
 
 // Helper
-inline auto& getMatrix() {
-  return Matrix::instance();
-}
+// inline auto& getMatrix() {
+//   return Matrix::instance();
+// }

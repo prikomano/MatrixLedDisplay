@@ -24,9 +24,13 @@ namespace {
       }
 
       void setByte(size_t i, std::byte byte) {
+        // assert(i < Config::numBytes);
+        // for(auto bit{0uz}; bit < 8; bit++)
+        //   raw_bits[i * 8 + bit] = ((static_cast<int8_t>(byte) >> bit) & 0b1) ? highData : lowData;
+
         assert(i < Config::numBytes);
         for(auto bit{0uz}; bit < 8; bit++)
-          raw_bits[i * 8 + bit] = ((static_cast<int8_t>(byte) >> bit) & 0b1) ? highData : lowData;
+          raw_bits[i * 8 + bit] = ((static_cast<int8_t>(byte) >> (8-1 - bit)) & 0b1) ? highData : lowData;
       }
 
       void write() {
@@ -38,7 +42,7 @@ namespace {
 }
 
 // Functions
-Matrix::Matrix() {
+void Matrix::begin() {
   rmtInit(Config::pinOutput, RMT_TX_MODE, RMT_MEM_NUM_BLOCKS_1, Config::frequency);
 }
 
@@ -60,6 +64,7 @@ void Matrix::clearCanvas(Color c) {
 
 void Matrix::update() {
   RawData::instance().write();  
+  delayMicroseconds(55);
 }
 
 
