@@ -51,7 +51,7 @@ void TextManager::renderChar(int position, char c) {
 
       auto shouldDraw = (charData.bits[y] & (0b1000'0000 >> x >> offsetX)) > 0;
       if(shouldDraw)
-        matrix.setPixel(drawX + x, y+1, {.r = 255});
+        matrix.setPixel(drawX + x, y+1, {.r = 255, .g = 255, .b = 255});
     }
 
 }
@@ -65,8 +65,7 @@ void TextManager::setText(std::string_view newText) {
 
   max_position = 0;
   for(char c : newText)
-    max_position += getCharData(c).size + 1;
-
+    max_position += getCharData(c).size + Config::letterSpacing;
 }
 
 
@@ -77,13 +76,13 @@ void TextManager::update() {
   auto current_cursor = position;
   for(char c : textReference) {
     renderChar(current_cursor, c);
-    current_cursor += getCharData(c).size + 1;
+    current_cursor += getCharData(c).size + Config::letterSpacing;
   }
 
   if(-position > max_position)
     position = 16;
   else
-    position -= 1;
+    position -= Config::textSpeed;
 
   matrix.update();
 }

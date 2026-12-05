@@ -17,11 +17,13 @@ namespace Config {
   constexpr auto numLeds     = 256;  
   constexpr auto bytesPerLed = 3; // GRB
   constexpr auto bitsPerLed  = bytesPerLed * 8;
+  constexpr auto frequency   = 2'500'000;
 
   constexpr auto numBits  = numLeds * bitsPerLed;
   constexpr auto numBytes = numLeds * bytesPerLed;
 
-  constexpr auto frequency  = 2'500'000;
+  constexpr auto letterSpacing = 2; 
+  constexpr auto textSpeed = 1; 
 
 }
 
