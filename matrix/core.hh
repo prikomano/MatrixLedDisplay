@@ -1,5 +1,8 @@
 #pragma once
 
+#include <cstdint>
+#include <cstddef>
+
 class Singleton {
   protected:
     Singleton()  = default;
@@ -13,6 +16,7 @@ namespace Config {
   constexpr auto width       = 16;
   constexpr auto height      = 16;
   constexpr auto pinOutput   = 4;
+  constexpr auto pinMic      = 3;
 
   constexpr auto numLeds     = 256;  
   constexpr auto bytesPerLed = 3; // GRB

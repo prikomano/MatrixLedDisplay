@@ -1,44 +1,28 @@
 #include <Arduino.h>
 #include <matrix/core.hh>
 #include <matrix/text.hh>
+#include <matrix/visualizer.hh>
 
 auto& matrix = Matrix::instance(); 
+auto& text_manager = TextManager::instance();
 
 void setup() {
-  matrix.begin();
-  matrix.clearCanvas();
 
   Serial.begin(115200);
-  TextManager::setText("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz");
+  matrix.begin();
+  matrix.clearCanvas({.r = 255});
+  Matrix::instance().update();
 
-  delay(1000);
-  matrix.clearCanvas({.r = 255, .g = 255, .b = 255});
-  matrix.update();
-  delay(10'000);
+  delay(1'000);
+  matrix.clearCanvas();
+
+  Visualizer::instance().begin();
 }
 
 void loop() {
   
-  TextManager::update();
-  delay(80);
+  Visualizer::instance().update();
+  //text_manager.update();
+  //delay(50);
 
-  //for(int i = 0; i < 20; i++) {
-  //  matrix.clearCanvas();
-  //  TextManager::renderChar(i, 'A');
-  //  matrix.update(); 
-  //  delay(100);
-  //}
-
-  //for(int i = 20; i >= -10; i--) {
-  //  matrix.clearCanvas();
-  //  TextManager::renderChar(i, 'a');
-  //  matrix.update(); 
-  //  delay(100);
-
-  //}
-
-
-  // matrix.update(); 
-
-  // matrix.clearCanvas();
 }

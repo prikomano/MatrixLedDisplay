@@ -6,12 +6,17 @@
 class TextManager : private Singleton {
   TextManager() = default;
 
-  inline static std::string textReference{};
-  inline static int position{};
-  inline static int max_position{};
+  std::string textReference{};
+  int position{};
+  int max_position{};
 
   public:
-  static void renderChar(int position, char c);
-    static void setText(std::string_view);
-    static void update();
+  static auto& instance() {
+    static auto tm = TextManager{}; 
+    return tm;
+  }
+
+  void renderChar(int position, char c);
+  void setText(std::string_view);
+  void update();
 };
