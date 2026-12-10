@@ -51,7 +51,7 @@ void TextManager::renderChar(int position, char c) {
 
       auto shouldDraw = (charData.bits[y] & (0b1000'0000 >> x >> offsetX)) > 0;
       if(shouldDraw)
-        matrix.setPixel(drawX + x, y+1, {.r = 255, .g = 255, .b = 255});
+        matrix.setPixel(drawX + x, y+1, this->color);
     }
 
 }
@@ -68,6 +68,14 @@ void TextManager::setText(std::string_view newText) {
     max_position += getCharData(c).size + Config::letterSpacing;
 }
 
+// Setters
+void TextManager::setColor(Matrix::Color c) {
+  color = c;
+}
+
+void TextManager::setSpeed(int s) {
+  speed = s;
+}
 
 void TextManager::update() {
   auto& matrix = Matrix::instance();
@@ -82,7 +90,7 @@ void TextManager::update() {
   if(-position > max_position)
     position = 16;
   else
-    position -= Config::textSpeed;
+    position -= this->speed;
 
   matrix.update();
 }

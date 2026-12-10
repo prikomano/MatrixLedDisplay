@@ -7,6 +7,9 @@ class TextManager : private Singleton {
   TextManager() = default;
 
   std::string textReference{};
+  Matrix::Color color{.r = 255};
+  int speed{1};
+
   int position{};
   int max_position{};
 
@@ -18,5 +21,7 @@ class TextManager : private Singleton {
 
   void renderChar(int position, char c);
   void setText(std::string_view);
+  void setColor(Matrix::Color c);
+  void setSpeed(int s);
   void update();
 };

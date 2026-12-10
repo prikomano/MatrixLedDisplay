@@ -10,6 +10,8 @@ class Visualizer : Singleton {
   int bands_buffer[num_bands];
   uint8_t bands[num_bands]{};
   float sensitivity{1.0f}; 
+  Matrix::Color color_a{.r = 255};
+  Matrix::Color color_b{.b = 255};
   
   void drawVU();
   void processData();
@@ -24,8 +26,14 @@ class Visualizer : Singleton {
 
     void begin();
     void update();
-    void setSensitivity(float s) {
 
+    void setSensitivity(float s) {
+      this->sensitivity = s;
+    }
+
+    void setColors(Matrix::Color a, Matrix::Color b) {
+      this->color_a = a;
+      this->color_b = b;
     }
 };
 

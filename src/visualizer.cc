@@ -24,7 +24,6 @@ namespace {
   auto fft = ArduinoFFT<double>{vReal, vImag, num_samples, sampling_freq};
 
   void fillData() {
-
     auto nextSample = micros();
     for(auto i{0uz}; i < num_samples; ++i) {
       vReal[i] = analogRead(Config::pinMic);
@@ -35,6 +34,20 @@ namespace {
     }
   }
 
+  inline auto calcColor(auto& color1, auto& color2, float t) {
+    t = t * t * t;
+
+    auto lerp = [&](auto& r, auto& a, auto& b) {
+      r = (1.0f - t)*a + t*b;
+    };
+
+    Matrix::Color new_color;
+    lerp(new_color.r, color1.r, color2.r);
+    lerp(new_color.g, color1.g, color2.g);
+    lerp(new_color.b, color1.b, color2.b);
+
+    return new_color;
+  }
 
 }
 
@@ -47,23 +60,6 @@ void Visualizer::processData() {
 
   for(auto i{2uz}; i < (num_samples/2); ++i)
     if(vReal[i] > noise) {
-      // if (i<=2 )           bands_buffer[0]  += (int)vReal[i];
-      // if (i>2   && i<=3  ) bands_buffer[1]  += (int)vReal[i];
-      // if (i>3   && i<=5  ) bands_buffer[2]  += (int)vReal[i];
-      // if (i>5   && i<=7  ) bands_buffer[3]  += (int)vReal[i];
-      // if (i>7   && i<=9  ) bands_buffer[4]  += (int)vReal[i];
-      // if (i>9   && i<=13 ) bands_buffer[5]  += (int)vReal[i];
-      // if (i>13  && i<=18 ) bands_buffer[6]  += (int)vReal[i];
-      // if (i>18  && i<=25 ) bands_buffer[7]  += (int)vReal[i];
-      // if (i>25  && i<=36 ) bands_buffer[8]  += (int)vReal[i];
-      // if (i>36  && i<=50 ) bands_buffer[9]  += (int)vReal[i];
-      // if (i>50  && i<=69 ) bands_buffer[10] += (int)vReal[i];
-      // if (i>69  && i<=97 ) bands_buffer[11] += (int)vReal[i];
-      // if (i>97  && i<=135) bands_buffer[12] += (int)vReal[i];
-      // if (i>135 && i<=189) bands_buffer[13] += (int)vReal[i];
-      // if (i>189 && i<=264) bands_buffer[14] += (int)vReal[i];
-      // if (i>264          ) bands_buffer[15] += (int)vReal[i];  
-
       if (i <= 1)          bands_buffer[0]  += (int)vReal[i];
       else if (i <= 2)     bands_buffer[1]  += (int)vReal[i];
       else if (i <= 3)     bands_buffer[2]  += (int)vReal[i];
@@ -95,10 +91,12 @@ void Visualizer::drawVU() {
     auto band  = bands[i];
     auto pos_y = 14;
 
-    Matrix::instance().setPixel(i, 15, {.r = 255, .b = pos_y * 3});
+    Matrix::instance().setPixel(i, 15, color_a);
 
     for(auto a{1uz}; a < band; a++, pos_y--)
-      Matrix::instance().setPixel(i, pos_y, {.r = 255, .b = pos_y * 3});
+      Matrix::instance().setPixel(i, pos_y, 
+        calcColor(color_a, color_b, (15.0f - (float)pos_y) / 15.0f)
+      );
   }
 }
 
@@ -110,7 +108,7 @@ void Visualizer::updateState() {
       bands[i]--;
   }
 
-  delay(10);
+  // delay(10);
 }
 
 

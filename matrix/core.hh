@@ -17,6 +17,7 @@ namespace Config {
   constexpr auto height      = 16;
   constexpr auto pinOutput   = 4;
   constexpr auto pinMic      = 3;
+  constexpr auto pinButton   = 2;
 
   constexpr auto numLeds     = 256;  
   constexpr auto bytesPerLed = 3; // GRB
@@ -27,8 +28,6 @@ namespace Config {
   constexpr auto numBytes = numLeds * bytesPerLed;
 
   constexpr auto letterSpacing = 2; 
-  constexpr auto textSpeed = 1; 
-
 }
 
 // Matrix
