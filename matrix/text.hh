@@ -20,8 +20,15 @@ class TextManager : private Singleton {
   }
 
   void renderChar(int position, char c);
+  void update();
+
+  // Setters
   void setText(std::string_view);
   void setColor(Matrix::Color c);
   void setSpeed(int s);
-  void update();
+
+  // Getters
+  auto getText()  const { return this->textReference; } 
+  auto getColor() const { return this->color;         }
+  auto getSpeed() const { return this->speed;         }
 };

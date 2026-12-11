@@ -2,95 +2,151 @@
 #include <cmath>
 #include <cstdint>
 
-void animateCurrents() {
+void animateConnectionBeat() {
     constexpr int W = 16;
     constexpr int H = 16;
-    constexpr uint32_t frameTime = 1000000UL / 70;
 
-    constexpr float TAU = PI * 2.0f;
+    constexpr uint32_t frameInterval = 1000000UL / 70;
+
+    constexpr float maxRadius = 11.2f;
+    constexpr float waveWidth = 0.9f;
+    constexpr float waveStrength = 0.22f;
+
+    constexpr float pulseWidth = 0.18f;
+    constexpr float maxWhiteness = 0.72f;
+
+    // Centered 6x6 connection logo.
+    static constexpr uint8_t logo[6][6] = {
+        {0, 1, 0, 0, 1, 0},
+        {1, 0, 0, 0, 0, 1},
+        {1, 0, 1, 1, 0, 1},
+        {1, 0, 1, 1, 0, 1},
+        {1, 0, 0, 0, 0, 1},
+        {0, 1, 0, 0, 1, 0}
+    };
 
     static uint32_t lastFrame = 0;
-    static uint32_t startTime = 0;
+    static uint32_t lastUpdate = 0;
+    static float phase = 0.0f;
     static bool initialized = false;
-
-    const auto hsv = [](float h, float s, float v) -> Matrix::Color {
-        h = fmodf(h, 360.0f);
-        if(h < 0) h += 360.0f;
-
-        const float c = v * s;
-        const float x = c * (1.0f - fabsf(fmodf(h / 60.0f, 2.0f) - 1.0f));
-        const float m = v - c;
-
-        float r{}, g{}, b{};
-
-        if(h < 60)       r = c, g = x;
-        else if(h < 120) r = x, g = c;
-        else if(h < 180) g = c, b = x;
-        else if(h < 240) g = x, b = c;
-        else if(h < 300) r = x, b = c;
-        else             r = c, b = x;
-
-        return {
-            .r = static_cast<uint8_t>((r + m) * 255),
-            .g = static_cast<uint8_t>((g + m) * 255),
-            .b = static_cast<uint8_t>((b + m) * 255)
-        };
-    };
 
     const uint32_t now = micros();
 
     if(!initialized) {
         initialized = true;
-        startTime = now;
         lastFrame = now;
+        lastUpdate = now;
+    } else {
+        if(now - lastFrame < frameInterval)
+            return;
+
+        const uint32_t elapsed = now - lastUpdate;
+
+        lastFrame = now;
+        lastUpdate = now;
+
+        // One complete beat per second.
+        phase += elapsed * 0.000001f;
+        phase -= static_cast<uint32_t>(phase);
     }
 
-    if(now - lastFrame < frameTime)
-        return;
+    // Distance from the nearest beat.
+    const float beatDistance =
+        (phase < 0.5f) ? phase : 1.0f - phase;
 
-    lastFrame = now;
+    // Quadratic pulse envelope.
+    float pulseProgress = beatDistance / pulseWidth;
 
-    const float t = (now - startTime) / 1000000.0f;
+    if(pulseProgress > 1.0f)
+        pulseProgress = 1.0f;
+
+    const float pulseBase =
+        1.0f - pulseProgress * pulseProgress;
+
+    const float pulse = pulseBase * pulseBase;
+
+    // Original logo color.
+    constexpr Matrix::Color blue = {
+        .r = 18,
+        .g = 85,
+        .b = 255
+    };
+
+    // Blend blue towards white.
+    const float whiteMix = pulse * maxWhiteness;
+
+    const Matrix::Color logoColor = {
+        .r = static_cast<uint8_t>(
+            blue.r + (255 - blue.r) * whiteMix
+        ),
+        .g = static_cast<uint8_t>(
+            blue.g + (255 - blue.g) * whiteMix
+        ),
+        .b = 255
+    };
+
+    // Circular wave expansion.
+    const float cx = (W - 1) * 0.5f;
+    const float cy = (H - 1) * 0.5f;
+
+    const float radius = phase * maxRadius;
+    const float radiusSquared = radius * radius;
+
+    // Fade the wave as it reaches the edges.
+    float edgeFade = 1.0f;
+
+    if(phase > 0.78f) {
+        float u = (phase - 0.78f) / 0.21f;
+        if(u > 1.0f) u = 1.0f;
+
+        const float smooth = u * u * (3.0f - 2.0f * u);
+        edgeFade = 1.0f - smooth;
+    }
 
     for(int y = 0; y < H; ++y) {
         for(int x = 0; x < W; ++x) {
 
-            const float fx = static_cast<float>(x);
-            const float fy = static_cast<float>(y);
+            // Draw the logo on top of the background.
+            if(x >= 5 && x <= 10 && y >= 5 && y <= 10
+                && logo[y - 5][x - 5]) {
 
-            // Main flowing wave
-            const float wave1 =
-                sinf(fx * 0.38f - t * 1.2f) * 1.8f;
+                matrix.setPixel(x, y, logoColor);
+                continue;
+            }
 
-            // Secondary distortion
-            const float wave2 =
-                sinf(fx * 0.75f + fy * 0.22f - t * 0.7f) * 0.65f;
+            // Squared Euclidean distance from the center.
+            const float dx = x - cx;
+            const float dy = y - cy;
 
-            // Interference
-            const float wave3 =
-                sinf(fx * 0.16f - fy * 0.35f + t * 0.45f) * 0.5f;
+            const float distanceSquared =
+                dx * dx + dy * dy;
 
-            const float phase =
-                fy * 0.85f + wave1 + wave2 + wave3;
+            // Approximate radial distance from the wavefront.
+            const float radialDelta =
+                fabsf(distanceSquared - radiusSquared)
+                / (2.0f * (radius + 0.5f));
 
-            // Brightness of each wave ridge
-            const float ridge =
-                1.0f - fabsf(sinf(phase * TAU));
+            // Quadratic wave intensity.
+            const float q = radialDelta / waveWidth;
 
-            const float intensity =
-                ridge * ridge * ridge * ridge;
+            float ring = 0.0f;
 
-            // Slowly shifting color palette
-            const float hue =
-                185.0f +
-                110.0f * (0.5f + 0.5f * sinf(fx * 0.17f + t * 0.25f));
+            if(q < 1.0f) {
+                const float remaining = 1.0f - q;
+                ring = remaining * remaining;
+            }
 
-            const float brightness =
-                0.015f + intensity * 0.95f;
+            const float glow =
+                ring * edgeFade * waveStrength;
 
-            matrix.setPixel(x, y,
-                hsv(hue, 0.85f, brightness)
-            );
+            // Very dark blue background with a subtle blue wave.
+            const Matrix::Color background = {
+                .r = static_cast<uint8_t>(0.5f + glow * 12.0f),
+                .g = static_cast<uint8_t>(1.0f + glow * 42.0f),
+                .b = static_cast<uint8_t>(3.0f + glow * 210.0f)
+            };
+
+            matrix.setPixel(x, y, background);
         }
     }
 

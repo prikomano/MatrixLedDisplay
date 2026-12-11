@@ -35,6 +35,21 @@ class Visualizer : Singleton {
       this->color_a = a;
       this->color_b = b;
     }
+
+    // Getters
+    auto getSensitivity() const {
+      return this->sensitivity;
+    }
+
+    auto getColorA() const {
+      return this->color_a;    
+    }
+
+    auto getColorB() const {
+      return this->color_b;    
+    }
+    
+
 };
 
 

@@ -28,11 +28,15 @@ namespace Config {
   constexpr auto numBytes = numLeds * bytesPerLed;
 
   constexpr auto letterSpacing = 2; 
+
+  constexpr const char* wifiName     = "FACUMATRIZ";
+  constexpr const char* wifiPassword = "matrizdefacu5901";
 }
 
 // Matrix
 class Matrix : private Singleton {
   Matrix() = default;
+  float brightness{1.0f};
 
   public:
     union Color {
@@ -54,6 +58,17 @@ class Matrix : private Singleton {
     void clearCanvas(Color = {0, 0, 0});
     void update();
 
+    void setBrightnessF(float b) {
+      this->brightness = b;
+    }
+
+    void setBrightness(int b) {
+      setBrightnessF(static_cast<float>(b) / 100.0f);
+    }
+
+    float getBrightness() const {
+      return this->brightness;    
+    }
 };
 
 // Helper

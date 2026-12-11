@@ -47,9 +47,19 @@ void Matrix::begin() {
 }
 
 void Matrix::setPixel(size_t i, Color c) {
-  RawData::instance().setByte(i * Config::bytesPerLed + 0, std::byte{c.g});
-  RawData::instance().setByte(i * Config::bytesPerLed + 1, std::byte{c.r});
-  RawData::instance().setByte(i * Config::bytesPerLed + 2, std::byte{c.b});
+  auto sendByte = [&](auto index, auto color) {
+    RawData::instance().setByte(
+      index, 
+      std::byte{static_cast<uint8_t>((float)color * brightness)}
+    );
+  };
+
+  // RawData::instance().setByte(i * Config::bytesPerLed + 0, std::byte{c.g});
+  // RawData::instance().setByte(i * Config::bytesPerLed + 1, std::byte{c.r});
+  // RawData::instance().setByte(i * Config::bytesPerLed + 2, std::byte{c.b});
+  sendByte(i * Config::bytesPerLed + 0, c.g);
+  sendByte(i * Config::bytesPerLed + 1, c.r);
+  sendByte(i * Config::bytesPerLed + 2, c.b);
 }
 
 void Matrix::setPixel(int x, int y, Color c) {
