@@ -236,7 +236,8 @@ void loop() {
       if (current_state == State::WEB) {
         WiFi.mode(WIFI_AP);
         WiFi.softAP(Config::wifiName, Config::wifiPassword);
-        WiFi.setTxPower(WIFI_POWER_8_5dBm);
+        // WiFi.setTxPower(WIFI_POWER_8_5dBm);
+        WiFi.setTxPower(WIFI_POWER_11dBm);
         server.begin();
       }
     }
